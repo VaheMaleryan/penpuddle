@@ -38,11 +38,32 @@ p{margin:0;max-width:36rem;text-wrap:pretty}
 .text h2{font-size:1.35rem;letter-spacing:-.012em;margin:2.25rem 0 .4rem}
 .text p+p{margin-top:.8rem}.date{color:var(--soft)}
 .plain{background:var(--desk)}
+.doc{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:0 clamp(2.5rem,6vw,5.5rem);align-items:start;padding-bottom:clamp(2rem,5vw,4rem)}
+.doc .top{grid-column:1/-1;padding-block:clamp(2.5rem,6vw,4.5rem) clamp(1.75rem,4vw,3rem)}
+.doc .top h1{font-size:clamp(2.4rem,5vw,3.5rem);margin-bottom:.75rem}
+.parts{position:sticky;top:1.5rem;display:flex;flex-direction:column;max-height:calc(100vh - 3rem);overflow:auto}
+.parts a{text-decoration:none;font-size:1rem;line-height:1.35;padding:.5rem 0;color:var(--soft)}
+.parts a:hover{color:var(--ink);text-decoration:underline}
+.doc .text{padding:0}
+.doc .text h2{font-size:1.5rem;margin:0 0 .5rem;scroll-margin-top:1.5rem}
+.doc .text p+h2{margin-top:2.75rem}
+.doc section+section{margin-top:3.25rem}
+.doc section{scroll-margin-top:1.5rem}
+.doc .date{margin-top:.8rem;font-size:1rem}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:1rem;padding:1rem 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary h3{font-weight:600}
+summary::after{content:"";flex:none;width:.55rem;height:.55rem;margin:-.25rem .3rem 0 auto;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(-135deg);margin-top:.2rem}
+details p{padding:0 2rem 1.25rem 0}
+.contact{background:var(--desk);border-radius:18px;padding:1.75rem}
 footer{border-top:1px solid var(--line);margin-top:2rem;color:var(--soft);font-size:1rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:.75rem 2rem;justify-content:space-between;padding-block:1.75rem 2.5rem}
 footer nav{display:flex;gap:1.5rem}
 .home+footer{margin-top:0}
 @media(max-width:760px){
+ .doc{grid-template-columns:minmax(0,1fr)}.parts{position:static;max-height:none;margin-bottom:2.5rem;border-block:1px solid var(--line);padding-block:.6rem}
  .bar{gap:1.1rem}.lead{grid-template-columns:1fr}
  .ipad{border-width:9px 9px 0;border-radius:24px 24px 0 0}
  .work{grid-template-columns:1fr}.uses{grid-template-columns:1fr}

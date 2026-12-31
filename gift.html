@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The style and script on this page are allowed by their fingerprints. After any change to them, Release/gift-page.test.mjs says the new ones. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wgn4nmEjbyo5QSKYPa56zxEVn3cceUUfdYRjsM1+fQY='; style-src 'self' 'sha256-wv2uD2dDFol/YzecYvNqhhDoa73LCjwPfRoFwlPsMYc='; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<!-- APP STORE ADDRESS: put it between the quotes of content, like https://apps.apple.com/app/id0000000000. While it is empty, the App Store button is hidden. -->
+<meta name="app-store-address" content="">
+<title>A gift in Pen Puddle</title><meta name="description" content="A friend invites you to Pen Puddle.">
+<meta name="theme-color" content="#E3EBF0">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css?v=3">
+<style>
+[hidden]{display:none!important}
+.text ol{margin:1.25rem 0 0;padding-left:1.4rem;max-width:36rem}
+.text li+li{margin-top:.6rem}
+.code{font-size:clamp(2rem,9vw,3rem);font-weight:700;letter-spacing:.04em;line-height:1.2;color:var(--ink);margin:1.5rem 0;white-space:nowrap;-webkit-user-select:all;user-select:all}
+.buttons{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.75rem 0;max-width:none}
+.button{display:inline-block;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:2em;padding:.7em 1.6em;font-weight:650;text-decoration:none}
+.button.second{background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="plain"><nav class="bar wrap" aria-label="Main"><a class="brand" href="index.html"><img src="icon.png" width="38" height="38" alt="">Pen Puddle</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a></nav></header>
+<main class="wrap"><div class="text"><h1>A gift for you</h1>
+<div id="gift" hidden>
+<p>A friend invites you to Pen Puddle, a notebook for iPad and iPhone.</p>
+<p class="code" id="code"></p>
+<p class="buttons"><a class="button" id="open">Open in Pen Puddle</a></p>
+<ol><li>Get Pen Puddle on your iPad or iPhone.</li><li>Come back here and tap Open in Pen Puddle.</li><li>Sign in, tap Use, and make your first page. Then you both choose a gift.</li></ol>
+<h2>The button does nothing?</h2><p>Open Pen Puddle and sign in. In Settings, tap Gifts, then “I have a code”, and type the code.</p>
+<p>A code is for new people and works once for each person.</p>
+</div>
+<div id="none"><p>This page opens a gift from a friend. There is no code in this link.</p><p>Ask your friend to send the link again, and open the whole link.</p></div>
+<p class="buttons"><a class="button second" id="store" hidden>Get it in the App Store</a></p>
+</div></main>
+<footer><div class="wrap"><nav aria-label="More"><a href="help.html">Help</a><a href="privacy.html">Privacy</a></nav></div></footer>
+<script>
+(function () {
+  'use strict';
+  // The same rule as Gifts.clean in the app: eight letters and numbers, none that look alike.
+  function clean(words) {
+    var code = words.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return /^[2-9A-HJKMNP-Z]{8}$/.test(code) ? code : null;
+  }
+  function part(id) { return document.getElementById(id); }
+  function show() {
+    // The part behind # stays in this browser. It is never sent to the website.
+    var words = location.hash.slice(1), code = words.length <= 40 ? clean(words) : null;
+    part('gift').hidden = !code;
+    part('none').hidden = Boolean(code);
+    part('code').textContent = code ? code.slice(0, 4) + '-' + code.slice(4) : '';
+    if (code) { part('open').href = 'penpuddle://gift/' + code; } else { part('open').removeAttribute('href'); }
+  }
+  var store = document.querySelector('meta[name="app-store-address"]').content.trim();
+  if (/^https:\/\/apps\.apple\.com\/[^\s]+$/.test(store)) { part('store').href = store; part('store').hidden = false; }
+  addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>
