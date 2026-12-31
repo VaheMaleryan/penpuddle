@@ -13,15 +13,6 @@ h1,h2{font-weight:700;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
 h1{font-size:clamp(3rem,8.6vw,9.5rem)}
 h2{font-size:clamp(2.6rem,6.4vw,7rem)}
 section{position:relative}
-.top{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:1.1rem var(--side)}
-.top a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}.top nav a:hover{text-decoration:underline}
-.top nav{display:flex;align-items:center;gap:1.4rem}.top .go{color:#fff;box-shadow:none}.top .go:hover{text-decoration:none!important}
-.brand{gap:.6rem;font-size:1.2rem}.brand img{border-radius:8px}
-.go{display:inline-flex;white-space:nowrap;align-items:center;min-height:56px;padding:0 1.7rem;border-radius:99px;background:var(--blue);color:#fff;font-weight:700;font-size:1.2rem;text-decoration:none;transition:background-color .15s ease,transform .15s ease}
-.go:hover{background:#0b2cc0}.go:active{transform:scale(.97)}
-.go.small{min-height:44px;font-size:1rem;padding:0 1.15rem;box-shadow:0 6px 24px rgb(10 22 32/.22)}
-.later{position:fixed;right:var(--side);top:1rem;z-index:20;transform:translateY(-5rem);visibility:hidden;transition:transform .35s var(--calm),visibility 0s .35s}
-.later.on{transform:none;visibility:visible;transition:transform .35s var(--calm)}
 
 /* The iPad: a plain device with a thin edge, light on the rim and a long soft shadow. */
 .ipad{--edge:clamp(7px,.78vw,15px);--round:clamp(16px,2.1vw,40px);position:relative;padding:var(--edge);border-radius:var(--round);background:linear-gradient(145deg,#2b3036,#0b0d0f 22%,#0b0d0f 78%,#24282d);box-shadow:0 0 0 1px #4a525a,inset 0 0 0 1px rgb(255 255 255/.16),0 2px 3px rgb(10 22 32/.3),0 3.2vw 5vw -1.4vw rgb(10 22 32/.38),0 9vw 11vw -5vw rgb(10 22 32/.34)}
@@ -30,11 +21,7 @@ section{position:relative}
 
 .hero{background:linear-gradient(#fff,#e4eaf0 60vh);padding:max(12svh,4.6rem) 0 9svh;overflow:clip}
 .hero .say{text-align:center;padding:0 var(--side)}
-.fields{display:flex;gap:.6rem;margin:clamp(.8rem,2.6vh,1.6rem) calc(var(--side)*-1) 0;padding:.4rem max(var(--side),8vw) 1.2rem;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9vw calc(100% - 9vw),transparent);mask-image:linear-gradient(90deg,transparent,#000 9vw calc(100% - 9vw),transparent)}.fields::-webkit-scrollbar{display:none}.fields button:first-child{margin-left:auto}.fields button:last-child{margin-right:auto}
-.fields button{all:unset;flex:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;padding:0 1.15rem;border-radius:99px;background:#fff;color:var(--text);font-weight:700;font-size:clamp(1.1rem,1.35vw,1.45rem);box-shadow:inset 0 0 0 2px #b9c5d0;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease,transform .15s ease}
-.fields button:hover{box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue)}.fields button:active{transform:scale(.96)}
-.fields button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 8px 22px rgb(18 60 245/.32)}
-.fields button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.fields{display:flex;gap:0;margin:clamp(.8rem,2.6vh,1.6rem) calc(var(--side)*-1) 0;padding:.4rem max(var(--side),8vw) 1.2rem;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9vw calc(100% - 9vw),transparent);mask-image:linear-gradient(90deg,transparent,#000 9vw calc(100% - 9vw),transparent)}.fields::-webkit-scrollbar{display:none}.fields button:first-child{margin-left:auto}.fields button:last-child{margin-right:auto}
 .deck{width:min(88vw,1760px);margin:2.4svh auto 0;perspective:2200px}.deck .ipad{transform-origin:50% 0}
 .hero .fresh{animation:wipe .6s var(--calm)}@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
 
@@ -90,16 +77,12 @@ footer{margin-top:18svh;font-size:1rem;color:#b9c6d1}footer nav{display:flex;fle
  .sheet{bottom:26svh}
  .cover{height:auto;min-height:0;padding:12svh 0 8svh}.cover h2{position:static;width:auto;padding:0 var(--side)}.cover .paper{position:relative;left:auto;width:100vw;margin-top:2rem}
  .pair{height:98vw}.pair picture{border-radius:4vw}.said{left:4vw;width:92vw}.notes{width:92vw;right:4vw;top:45vw}
- .top nav{gap:.9rem}
- .fields{gap:.5rem}.fields button{font-size:1.08rem;padding:0 .95rem;min-height:46px}
  .both .ipad{width:92vw;margin-left:4vw}.iphone{width:36vw;right:5vw;top:26vw;padding:1.2vw;border-radius:6vw}.iphone img{border-radius:5vw}.both{padding-bottom:42vw}
 }
 /* Calm: nothing moves by itself */
 .calm .fresh,.calm .typed i{animation:none}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
-@media(forced-colors:active){.ipad,.iphone{border:1px solid}.fields button[aria-pressed=true]{outline:3px solid}}
-@media(max-width:480px){.go.small{font-size:.94rem;padding:0 .9rem}.brand{font-size:1.08rem;gap:.45rem}}
-@media(max-width:430px){.top nav>a:first-child{display:none}}
+@media(forced-colors:active){.ipad,.iphone{border:1px solid}}
 @media print{.pin{height:auto!important}}
 /* The second half of the headline is written in the app's own handwriting. */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -156,7 +139,27 @@ footer{margin-top:18svh;font-size:1rem;color:#b9c6d1}footer nav{display:flex;fle
 /* The graph is drawn live. */
 .graph{background:#fff;min-height:100vh;min-height:100svh;padding:11svh 0 7svh;overflow:clip;display:flex;flex-direction:column}.graph h2{text-align:center;padding:0 var(--side)}
 .turn{flex:1;min-height:66svh;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;position:relative}.turn:active{cursor:grabbing}.turn canvas{position:absolute;inset:0;width:100%;height:100%}
-.shapes{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;padding:0 var(--side)}
-.shapes button{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;white-space:pre;padding:0 1.2rem;border-radius:99px;font-weight:600;font-size:clamp(1.05rem,1.3vw,1.35rem);box-shadow:inset 0 0 0 2px #b9c5d0;transition:background-color .2s ease,color .2s ease}.shapes button:hover{box-shadow:inset 0 0 0 2px var(--blue)}.shapes [aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:none}.shapes button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 .what{max-width:44rem;margin:0 auto 2.2rem!important;font-size:1.05rem!important;line-height:1.5}
 @media(max-aspect-ratio:1/1){.sheet2 .wide{display:none}.sheet2 .tall{display:block;width:min(100vw,80svh)}.made ol{columns:1}.made li{padding:.5em 0}.pad{height:58svh}.pad .trace{width:84%}.ask{min-height:0}.turn{min-height:50svh}.graph{min-height:0;gap:2svh}}
+
+/* The menu: plain words on one line. It steps aside while someone reads, and comes back when they scroll up. */
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;height:4.25rem;padding:0 var(--side);transition:transform .3s var(--calm),background-color .2s ease,box-shadow .2s ease}
+.top.away{transform:translateY(-101%)}.top.away:focus-within{transform:none}.top.low{background:#fff;box-shadow:0 1px 0 #d9e0e6}
+.top a{display:inline-flex;align-items:center;text-decoration:none}.brand{min-height:44px;gap:.65rem;font-weight:700;font-size:1.2rem;letter-spacing:-.02em}.brand img{border-radius:8px}
+.top nav{display:flex;align-items:center;gap:clamp(1.2rem,2.4vw,2.4rem)}.to{min-height:44px;font-weight:500;font-size:1.06rem}.to:hover{color:var(--blue)}
+.go{display:inline-flex;white-space:nowrap;align-items:center;min-height:56px;padding:0 1.6rem;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;font-size:1.2rem;text-decoration:none;transition:background-color .15s ease}.go:hover{background:#0b2cc0}
+.go.small{min-height:42px;font-size:1.02rem;padding:0 1.05rem;border-radius:8px;color:#fff}
+[id]{scroll-margin-top:0}
+
+/* A choice: the chosen word is underlined by the pen. */
+.fields button,.shapes button{all:unset;flex:none;box-sizing:border-box;position:relative;cursor:pointer;white-space:pre;min-height:52px;padding:0 clamp(.75rem,1.25vw,1.35rem);display:inline-flex;align-items:center;font-weight:500;letter-spacing:-.015em;font-size:clamp(1.2rem,1.55vw,1.75rem);color:var(--soft);transition:color .2s ease}
+.fields button:first-child{margin-left:auto}.fields button:last-child{margin-right:auto}
+.fields button:hover,.shapes button:hover,.fields [aria-pressed=true],.shapes [aria-pressed=true]{color:var(--text)}
+.fields [aria-pressed=true] span,.shapes [aria-pressed=true] span{text-shadow:.025em 0 0 currentColor,-.025em 0 0 currentColor}
+.fields button:focus-visible,.shapes button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:8px}
+.mark{position:absolute;left:clamp(.55rem,1vw,1.1rem);right:clamp(.55rem,1vw,1.1rem);bottom:.1rem;width:calc(100% - 2*clamp(.55rem,1vw,1.1rem));height:.7rem;overflow:visible;fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round}.mark path{vector-effect:non-scaling-stroke;opacity:0}
+[aria-pressed=true]>.mark path{opacity:1;animation:under .38s ease-out}@keyframes under{from{clip-path:inset(-10px 100% -10px 0)}to{clip-path:inset(-10px 0 -10px 0)}}
+.shapes{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .6rem;padding:0 var(--side)}
+@media(max-width:700px){.top .to{display:none}.top{height:3.9rem}.brand{font-size:1.12rem}}
+@media(forced-colors:active){[aria-pressed=true]{outline:2px solid}}
+.calm .mark path{animation:none!important}

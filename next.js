@@ -84,7 +84,7 @@ const plans = {
     let turn = 215, tilt = 28, now = 0, from = kinds[0].net, net = from, part1 = 1, w = 0, h = 0, dpr = 1, x = null, y0 = 0, speed = 0, sight = false, rest = 0, last = 0, on = false;
     const deep = [13, 51, 107], light = [140, 209, 242];
     const paint = () => {
-      const a = turn * Math.PI / 180, t = tilt * Math.PI / 180, unit = Math.min(w / (standing.matches ? 1.72 : 1.62), h / 1.52), sa = Math.sin(a), ca = Math.cos(a), st = Math.sin(t), ct = Math.cos(t), mx = w / 2, my = h * .485;
+      const a = turn * Math.PI / 180, t = tilt * Math.PI / 180, unit = Math.min(w / (standing.matches ? 1.84 : 1.62), h / 1.52), sa = Math.sin(a), ca = Math.cos(a), st = Math.sin(t), ct = Math.cos(t), mx = w / 2, my = h * .485;
       const X = (u, v) => mx + (v * ca - u * sa) * unit, Y = (u, v, z) => my + ((u * ca + v * sa) * st - z * .8 * ct) * unit;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.lineJoin = 'round';
       const seg = (u, v, z, p, q, r) => { c.moveTo(X(u, v), Y(u, v, z)); c.lineTo(X(p, q), Y(p, q, r)); }, bx = ca > 0 ? -.5 : .5, by = sa > 0 ? -.5 : .5;
@@ -137,7 +137,7 @@ function frame(t) {
 }
 function measure() { document.documentElement.classList.toggle('calm', calm()); W = document.documentElement.clientWidth; H = $('.heart').offsetHeight; for (const s of parts) { if (calm()) s.p = 1; s.plan.size?.(); } middle(chosen, 'auto'); dirty(); }
 
-$$('[data-field]').forEach(b => { names[b.dataset.field] = b.textContent; b.addEventListener('click', () => { mineNow = true; choose(b.dataset.field); }); }); let mineNow = false; for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { mineNow = true; }, {once: true});
+$$('[data-field]').forEach(b => { names[b.dataset.field] = b.textContent.trim(); b.addEventListener('click', () => { mineNow = true; choose(b.dataset.field); }); }); let mineNow = false; for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { mineNow = true; }, {once: true});
 // The names take turns once around, until someone taps or scrolls.
 { const all = Object.keys(names), from = all.indexOf(chosen), ids = [...all.slice(from), ...all.slice(0, from)]; let i = 0; const go = setInterval(() => { if (mineNow || calm() || scrollY > innerHeight * .3 || ++i > ids.length) return clearInterval(go); if (!document.hidden) choose(ids[i % ids.length]); }, 2800); }
 
@@ -148,10 +148,9 @@ const far = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting
 const seen = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) return; seen.unobserve(e.target); const s = parts.find(s => (s.plan.watch || s.el) === e.target); s.el.classList.add('seen'); s.plan.seen?.(); if (s.plan.draw) { s.start = performance.now(); wake(); } }), {rootMargin: '0px 0px -45% 0px'});
 parts.forEach(s => { far.observe(s.el); seen.observe(s.plan.watch || s.el); });
 
-/* The button comes back when someone scrolls up, so that it never lies on a headline while they look. */
-const later = $('.later'), hero = $('.hero'), end = $('.end'); let past = false, over = false, up = false, y0 = scrollY; const show = () => later.classList.toggle('on', past && !over && up);
-new IntersectionObserver(l => { past = !l.at(-1).isIntersecting; show(); }).observe(hero); new IntersectionObserver(l => { over = l.at(-1).isIntersecting; show(); }).observe(end);
-addEventListener('scroll', () => { const d = scrollY - y0; if (Math.abs(d) < 12) return; y0 = scrollY; if (up !== d < 0) { up = d < 0; show(); } }, {passive: true});
+/* The menu steps aside on the way down and comes back on the way up. */
+{ const top = $('.top'); let y0 = scrollY; const set = away => { top.classList.toggle('low', scrollY > 24); top.classList.toggle('away', away && scrollY > 120); }; set(false);
+addEventListener('scroll', () => { const d = scrollY - y0; if (scrollY <= 24) { y0 = scrollY; set(false); return; } if (Math.abs(d) < 12) return; y0 = scrollY; set(d > 0); }, {passive: true}); }
 
 /* Films play while they are in sight. */
 $$('video[data-film]').forEach(v => {
