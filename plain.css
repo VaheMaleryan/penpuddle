@@ -1,0 +1,2 @@
+/* Only when scripts are off: everything stands still and shows its last picture. */
+.turn canvas,.bar,.split input{display:none}.turn img{width:100%;height:auto}
