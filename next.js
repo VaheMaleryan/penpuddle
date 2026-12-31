@@ -21,24 +21,23 @@ const plans = {
   /* The iPad stands up once. */
   hero(el) { const pad = $('.ipad', el); return { time: 1500, wait: 350, draw(p) { const t = 1 - (1 - p) ** 3; pad.style.transform = p < 1 ? `rotateX(${(24 * (1 - t)).toFixed(2)}deg) scale(${mix(.94, 1, t).toFixed(4)})` : 'none'; } }; },
   ask(el) {
-    const out = $('.typed', el), all = out.textContent; out.innerHTML = '<span class="now"></span><i></i><span class="rest"></span>'; const now = $('.now', out), rest = $('.rest', out); out.parentElement.setAttribute('aria-label', all); out.parentElement.setAttribute('role', 'img');
-    return { time: 2300, wait: 250, draw(p) { const n = Math.round(p * all.length); now.textContent = all.slice(0, n); rest.textContent = all.slice(n); } };
+    const out = $('.typed', el), all = out.textContent; out.innerHTML = '<span class="now"></span><i></i><span class="rest"></span>'; const now = $('.now', out), rest = $('.rest', out); out.setAttribute('aria-label', all); out.setAttribute('role', 'img');
+    return { size() { const m = $('.made', el); el.style.minHeight = ''; m.style.transition = 'none'; m.style.gridTemplateRows = '1fr'; el.style.minHeight = el.offsetHeight + 'px'; m.style.gridTemplateRows = ''; void m.offsetHeight; m.style.transition = ''; }, time: 1700, wait: 250, draw(p) { const n = Math.round(p * all.length); now.textContent = all.slice(0, n); rest.textContent = all.slice(n); if (p >= 1) setTimeout(() => el.classList.add('ready'), calm() ? 0 : 450); } };
   },
-  lessons(el) { const list = $$('.list picture', el); return { watch: $('.list', el), time: 3400, wait: 500, draw(p) { const n = Math.min(7, Math.floor(p * 8)); list.forEach((l, i) => l.classList.toggle('on', i === n)); } }; },
-  /* Ticks, then the camera goes to the mistake and to the note. Places in points of the page, 760 wide. */
-  check(el) {
-    const cam = $('.camera', el), view = $('.view', el), paper = $('.paper', el), marks = $$('.mark', el), tall = 760 * 1445 / 1820, k = () => paper.offsetWidth / 760;
-    const boxes = [[290, 196, 52, 44], [422, 260, 52, 44], [258, 324, 52, 44], [140, 384, 88, 62], [408, 376, 322, 100]], times = [[.02, .08], [.12, .18], [.22, .28], [.5, .6], [.84, .97]];
-    return {
-      watch: view, time: 6800, wait: 300,
-      draw(p) {
-        marks.forEach((m, i) => { const [x, y, w, h] = boxes[i], t = part(p, ...times[i]); m.style.clipPath = `inset(${y / tall * 100}% ${100 - (x + w * t) / 7.6}% ${100 - (y + h) / tall * 100}% ${x / 7.6}%)`; });
-        const u0 = k(), near = W / (standing.matches ? 330 : 425) / u0, both = W / 690 / u0, a = ease(part(p, .32, .47)), b = ease(part(p, .66, .81)), s = mix(near, both, b), u = k();
-        const room = view.offsetHeight, top = s => { const see = room / (u0 * s), mid = 416 - see / 2; if (mid < 150) return mid; const line = [160, 248, 312].reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a); return line + see > 505 ? line : mid; };
-        const tx = W / 2 - mix(standing.matches ? 184 : 250, 405, b) * u * s, ty = -mix(top(near), top(both), b) * u * s;
-        cam.style.transform = `translate3d(${(Math.min(0, tx) * a).toFixed(2)}px,${(ty * a).toFixed(2)}px,0) scale(${mix(1, s, a).toFixed(4)})`;
-      }
-    };
+  /* The visitor writes. Nothing is sent or kept. */
+  try(el) {
+    const pad = $('.pad', el), canvas = $('canvas', el), c = canvas.getContext('2d'), wipe = $('.wipe', el), pens = $$('[aria-pressed]', el), kinds = [['#17344f', 1], ['#1257d6', 1], ['rgb(255 214 64)', 6]], lines = []; let pen = 0, line = null, w = 0, h = 0, dpr = 1;
+    const ghost = $('.hero .ink svg').cloneNode(true); ghost.removeAttribute('style'); ghost.setAttribute('class', 'trace'); pad.prepend(ghost);
+    const bit = (l, i) => { const q = l.q, a = q[i - 1], b = q[i], z = q[i - 2] || a; c.globalCompositeOperation = l.pen === 2 ? 'multiply' : 'source-over'; c.strokeStyle = kinds[l.pen][0]; c.lineCap = c.lineJoin = 'round'; c.lineWidth = b[2]; c.beginPath(); c.moveTo((z[0] + a[0]) / 2, (z[1] + a[1]) / 2); c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c.stroke(); };
+    const whole = l => { const q = l.q; if (l.pen === 2) { c.globalCompositeOperation = 'multiply'; c.strokeStyle = kinds[2][0]; c.lineCap = c.lineJoin = 'round'; c.lineWidth = l.base; c.beginPath(); c.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) c.quadraticCurveTo(q[i - 1][0], q[i - 1][1], (q[i - 1][0] + q[i][0]) / 2, (q[i - 1][1] + q[i][1]) / 2); c.lineTo(q.at(-1)[0] + .01, q.at(-1)[1]); c.stroke(); return; } if (q.length < 3) { c.globalCompositeOperation = 'source-over'; c.fillStyle = kinds[l.pen][0]; c.beginPath(); c.arc(q[0][0], q[0][1], l.base * .6, 0, 7); c.fill(); } for (let i = 1; i < q.length; i++) bit(l, i); };
+    const all = () => { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); lines.forEach(whole); };
+    const add = e => { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, a = line.q.at(-1), far = a ? Math.hypot(x - a[0], y - a[1]) : 0; if (a && far < 1.2) return; const fast = far / Math.max(1, e.timeStamp - line.t), want = line.base * (e.pointerType === 'pen' && e.pressure ? .55 + e.pressure * .9 : clamp(1.22 - fast * .22, .62, 1.22)); line.t = e.timeStamp; line.q.push([x, y, a ? mix(a[2], want, .3) : line.base]); if (line.pen !== 2 && line.q.length > 1) bit(line, line.q.length - 1); };
+    canvas.addEventListener('pointerdown', e => { if (line || e.button) return; canvas.setPointerCapture(e.pointerId); line = {id: e.pointerId, pen, base: (standing.matches ? 4.6 : clamp(W / 190, 5, 9)) * kinds[pen][1], q: [], t: e.timeStamp}; lines.push(line); add(e); wipe.disabled = false; e.preventDefault(); });
+    canvas.addEventListener('pointermove', e => { if (line?.id !== e.pointerId) return; const more = e.getCoalescedEvents?.() || []; (more.length ? more : [e]).forEach(add); if (line.pen === 2) all(); });
+    for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => { if (line?.id !== e.pointerId) return; if (line.q.length < 3) whole(line); line = null; });
+    pens.forEach((b, i) => b.addEventListener('click', () => { pen = i; pens.forEach((o, k) => o.setAttribute('aria-pressed', k === i)); }));
+    wipe.addEventListener('click', () => { lines.length = 0; all(); wipe.disabled = true; });
+    return { size() { const r = canvas.clientWidth, t = canvas.clientHeight; dpr = Math.min(3, devicePixelRatio || 1); if (r === w && t === h && canvas.width === Math.round(r * dpr)) return; w = r; h = t; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); all(); } };
   },
   /* The ink is uncovered along the real pen paths. No pen is drawn. */
   file(el) {
@@ -78,13 +77,38 @@ const plans = {
       }
     };
   },
+  /* The app's own way to draw a surface, at the full sharpness of the screen. */
   graph(el) {
-    const area = $('.turn', el), canvas = $('canvas', el), c = canvas.getContext('2d'), n = 60, frames = []; let angle = 0, shown = -1, x = null, speed = 0;
-    const paint = () => { let i = ((Math.round(angle) % n) + n) % n; if (!frames[i]?.ready) { for (let k = 1; k < 5; k++) { const j = (i - i % 4 + k * 0) % n; if (frames[j]?.ready) { i = j; break; } } } if (i === shown || !frames[i]?.ready) return; shown = i; c.drawImage(frames[i], 0, 0, canvas.width, canvas.height); area.setAttribute('aria-valuenow', (((Math.round(angle) * 6) % 360) + 360) % 360); };
-    const glide = () => { if (x != null || Math.abs(speed) < .02) return; angle += speed; speed *= .94; paint(); requestAnimationFrame(glide); };
-    area.addEventListener('pointerdown', e => { x = e.clientX; speed = 0; area.setPointerCapture(e.pointerId); }); area.addEventListener('pointermove', e => { if (x == null) return; speed = (e.clientX - x) / W * 40; angle += speed; x = e.clientX; paint(); }); for (const t of ['pointerup', 'pointercancel']) area.addEventListener(t, () => { x = null; if (!calm()) glide(); });
-    area.addEventListener('keydown', e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); angle += d; paint(); } });
-    return { load() { [...Array(n).keys()].sort((a, b) => (a % 4 ? 1 : 0) - (b % 4 ? 1 : 0)).forEach(i => { const m = frames[i] = new Image(); m.src = `turn/w${String(i).padStart(2, '0')}.webp`; m.decode().then(() => { m.ready = true; paint(); }, () => {}); }); }, seen() { if (!calm()) { speed = 1.1; glide(); } } };
+    const area = $('.turn', el), canvas = $('canvas', el), c = canvas.getContext('2d', {alpha: false}), n = 44, buttons = $$('.shapes button', el);
+    const kinds = [{f: (x, y) => x * x - y * y, r: 5, z: 25}, {f: (x, y) => Math.sin(x) * Math.cos(y), r: 5, z: 1}, {f: (x, y) => Math.cos(Math.hypot(x, y)), r: 7, z: 1}].map(k => ({...k, net: Float64Array.from({length: (n + 1) ** 2}, (_, i) => k.f(k.r * (2 * Math.floor(i / (n + 1)) / n - 1), k.r * (2 * (i % (n + 1)) / n - 1)) / k.z / 2)}));
+    let turn = 215, tilt = 28, now = 0, from = kinds[0].net, net = from, part1 = 1, w = 0, h = 0, dpr = 1, x = null, y0 = 0, speed = 0, sight = false, rest = 0, last = 0, on = false;
+    const deep = [13, 51, 107], light = [140, 209, 242];
+    const paint = () => {
+      const a = turn * Math.PI / 180, t = tilt * Math.PI / 180, unit = Math.min(w / (standing.matches ? 1.72 : 1.62), h / 1.52), sa = Math.sin(a), ca = Math.cos(a), st = Math.sin(t), ct = Math.cos(t), mx = w / 2, my = h * .485;
+      const X = (u, v) => mx + (v * ca - u * sa) * unit, Y = (u, v, z) => my + ((u * ca + v * sa) * st - z * .8 * ct) * unit;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.lineJoin = 'round';
+      const seg = (u, v, z, p, q, r) => { c.moveTo(X(u, v), Y(u, v, z)); c.lineTo(X(p, q), Y(p, q, r)); }, bx = ca > 0 ? -.5 : .5, by = sa > 0 ? -.5 : .5;
+      c.strokeStyle = '#d3dae1'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i <= 6; i++) { const s = i / 6 - .5; seg(s, -.5, -.5, s, .5, -.5); seg(-.5, s, -.5, .5, s, -.5); } for (const [u, v] of [[bx, -.5], [bx, .5], [-bx, by]]) seg(u, v, -.5, u, v, .5); seg(bx, -.5, .5, bx, .5, .5); seg(-.5, by, .5, .5, by, .5); c.stroke();
+      // Far pieces first. On a square net this is the order of the rows, so nothing has to be sorted.
+      const N = n + 1, U = i => ca > 0 ? i : n - 1 - i, V = j => sa > 0 ? j : n - 1 - j, wide = Math.abs(ca) > Math.abs(sa); c.lineWidth = Math.max(.6, unit / 900);
+      for (let o = 0; o < n; o++) for (let q = 0; q < n; q++) {
+        const i = U(wide ? o : q), j = V(wide ? q : o), k = i * N + j, z = [net[k], net[k + N], net[k + N + 1], net[k + 1]], u = i / n - .5, v = j / n - .5, d = 1 / n, l = clamp((z[0] + z[1] + z[2] + z[3]) / 4 + .5);
+        const rgb = m => deep.map((e, i) => Math.round(mix(mix(e, light[i], l), 255, m))).join(' ');
+        c.beginPath(); c.moveTo(X(u, v), Y(u, v, z[0])); c.lineTo(X(u + d, v), Y(u + d, v, z[1])); c.lineTo(X(u + d, v + d), Y(u + d, v + d, z[2])); c.lineTo(X(u, v + d), Y(u, v + d, z[3])); c.closePath(); c.fillStyle = `rgb(${rgb(0)})`; c.fill(); c.strokeStyle = `rgb(${rgb(.36)})`; c.stroke();
+      }
+      const k = kinds[now], big = Math.max(15, unit / 30), word = (s, px, py, strong, align = 'center') => { c.font = `${strong ? 700 : 500} ${strong ? big * 1.2 : big}px "Atkinson Next",Arial,sans-serif`; c.fillStyle = strong ? '#14202b' : '#51606d'; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, clamp(px, 16, w - 16), py); }, m = v => String(v).replace('-', '−'), at = (s, u, v, strong) => word(s, X(u, v), Y(u, v, -.5) + big * .5, strong), nx = -bx, ny = -by;
+      at('x', 0, ny * 1.16, 1); at(m(-k.r), -.46, ny * 1.14); at(m(k.r), .46, ny * 1.14); at('y', nx * 1.16, 0, 1); at(m(-k.r), nx * 1.14, -.46); at(m(k.r), nx * 1.14, .46);
+      const edge = [[-.5, -.5], [-.5, .5], [.5, -.5], [.5, .5]].reduce((a, b) => X(...b) < X(...a) ? b : a), ex = X(...edge), top = Y(...edge, .5), low = Y(...edge, -.5); c.strokeStyle = '#8a96a1'; c.beginPath(); c.moveTo(ex, top); c.lineTo(ex, low); c.stroke(); word(m(k.z), ex - 8, top, 0, 'right'); word(m(-k.z), ex - 8, low - big * .6, 0, 'right'); word('z', ex - big, (top + low) / 2, 1);
+      area.setAttribute('aria-valuenow', ((Math.round(turn) % 360) + 360) % 360);
+    };
+    const run = t => { const d = Math.min(50, t - last || 16); last = t; if (part1 < 1) { part1 = clamp(part1 + d / 750); const e = ease(part1), b = kinds[now].net; net = b.map((z, i) => mix(from[i], z, e)); } if (x == null) { turn += speed * d / 16; if (rest > 0 && !calm()) { rest -= d; speed = mix(speed, .16 * clamp(rest / 1500), .04); } else speed *= .95 ** (d / 16); if (Math.abs(speed) < .004) speed = 0; } paint(); if (sight && (part1 < 1 || speed || rest > 0 && !calm() || x != null)) requestAnimationFrame(run); else on = false; }, go = () => { if (!on) { on = true; last = 0; requestAnimationFrame(run); } };
+    area.addEventListener('pointerdown', e => { x = e.clientX; y0 = e.clientY; speed = rest = 0; area.setPointerCapture(e.pointerId); go(); });
+    area.addEventListener('pointermove', e => { if (x == null) return; const d = -(e.clientX - x) * 200 / Math.min(w, 1100); speed = mix(speed, d, .5); turn += d; if (e.pointerType !== 'touch') tilt = clamp(tilt + (e.clientY - y0) * .15, 8, 80); x = e.clientX; y0 = e.clientY; });
+    for (const t of ['pointerup', 'pointercancel']) area.addEventListener(t, () => { x = null; if (calm()) speed = 0; });
+    area.addEventListener('keydown', e => { const d = {ArrowLeft: 6, ArrowRight: -6}[e.key]; if (d) { e.preventDefault(); rest = 0; turn += d; go(); } });
+    buttons.forEach((b, i) => b.addEventListener('click', () => { if (i === now) return; from = net; now = i; part1 = calm() ? .999 : 0; buttons.forEach((o, k) => o.setAttribute('aria-pressed', k === i)); go(); }));
+    new IntersectionObserver(l => { sight = l.at(-1).isIntersecting; if (sight) go(); }).observe(area);
+    return { size() { w = area.clientWidth; h = area.clientHeight; dpr = Math.min(3, devicePixelRatio || 1, 3600 / w); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); paint(); }, seen() { rest = 12000; go(); } };
   },
   cover(el) {
     const tall = 760 * 1527 / 1820, boxes = [[452, 162, 160, 60], [142, 256, 124, 62], [468, 288, 124, 62], [126, 380, 144, 54], [488, 400, 192, 54]], under = $$('.under', el), taps = $$('.tap', el);
